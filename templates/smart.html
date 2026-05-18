@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center">
+        <span><i class="fas fa-brain"></i> Metode SMART (Simple Multi-Attribute Rating Technique)</span>
+        <a href="{{ url_for('smart') }}" class="btn btn-primary btn-sm">
+            <i class="fas fa-sync-alt"></i> Hitung SMART
+        </a>
+    </div>
+    <div class="card-body">
+        {% if error %}
+        <div class="alert alert-danger">{{ error }}</div>
+        {% endif %}
+        
+        <div class="alert alert-info">
+            <strong>Cara Perhitungan SMART:</strong>
+            <ol class="mb-0 mt-2">
+                <li>Mencari nilai minimum dan maksimum setiap kriteria</li>
+                <li>Menghitung utility = (C - min) / (max - min)</li>
+                <li>Perhitungan nilai akhir = Σ (bobot × utility)</li>
+                <li>Ranking berdasarkan nilai tertinggi</li>
+            </ol>
+        </div>
+        
+        <h5>Hasil Ranking Siswa (Metode SMART)</h5>
+        <div class="table-responsive">
+            <table class="table table-bordered table-striped">
+                <thead class="table-dark">
+                    <tr class="text-center">
+                        <th>Ranking</th>
+                        <th>Nama Siswa</th>
+                        <th>Jurusan Rekomendasi</th>
+                        <th>Nilai Akhir</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for h in hasil %}
+                    <tr class="text-center">
+                        <td>{{ loop.index }}</td>
+                        <td>{{ h.nama_siswa }}</td>
+                        <td>{{ h.jurusan }}</td>
+                        <td><strong>{{ "%.4f"|format(h.nilai) }}</strong></td>
+                    </tr>
+                    {% else %}
+                    <tr class="text-center">
+                        <td colspan="4">Belum ada data. Klik tombol "Hitung SMART"</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

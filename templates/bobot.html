@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header bg-dark text-white">
+        <i class="fas fa-sliders-h"></i> Input Bobot Kriteria
+    </div>
+    <div class="card-body">
+        <div class="alert alert-info">
+            <strong>Informasi:</strong> Total bobot harus <strong>100%</strong>. 
+            Saat ini total bobot: <strong>{{ "%.2f"|format(total_bobot) }}%</strong>
+            {% if total_bobot != 100 %}
+                <span class="text-danger">(Belum mencapai 100%, silahkan sesuaikan)</span>
+            {% else %}
+                <span class="text-success">(Sudah tepat 100%)</span>
+            {% endif %}
+        </div>
+        
+        <form method="POST" action="{{ url_for('bobot_update') }}">
+            <div class="table-responsive">
+                <table class="table table-bordered">
+                    <thead class="table-light">
+                        <tr class="text-center">
+                            <th>Kode</th>
+                            <th>Nama Kriteria</th>
+                            <th>Jenis</th>
+                            <th>Bobot Saat Ini (%)</th>
+                            <th>Bobot Baru (%)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for k in kriteria %}
+                        <tr class="text-center">
+                            <td>{{ k.kode_kriteria }}</td>
+                            <td>{{ k.nama_kriteria }}</td>
+                            <td>{{ 'Benefit' if k.jenis == 'benefit' else 'Cost' }}</td>
+                            <td>{{ k.bobot }}%
+                                <input type="hidden" name="id_kriteria[]" value="{{ k.id_kriteria }}">
+                            </td>
+                            <td>
+                                <input type="number" name="bobot[]" class="form-control text-center" 
+                                       value="{{ k.bobot }}" step="0.01" min="0" max="100" required
+                                       onchange="hitungTotal()">
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                    <tfoot class="table-secondary">
+                        <tr class="text-center">
+                            <td colspan="3" class="text-end"><strong>Total:</strong></td>
+                            <td><strong id="total_lama">{{ "%.2f"|format(total_bobot) }}%</strong></td>
+                            <td><strong id="total_baru">{{ "%.2f"|format(total_bobot) }}%</strong></td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+            
+            <div class="text-end mt-3">
+                <button type="submit" name="update_bobot" class="btn btn-primary">
+                    <i class="fas fa-save"></i> Simpan Perubahan Bobot
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    function hitungTotal() {
+        let inputs = document.querySelectorAll('input[name="bobot[]"]');
+        let total = 0;
+        inputs.forEach(input => {
+            total += parseFloat(input.value) || 0;
+        });
+        document.getElementById('total_baru').innerHTML = total.toFixed(2) + '%';
+        if (Math.abs(total - 100) > 0.01) {
+            document.getElementById('total_baru').style.color = 'red';
+        } else {
+            document.getElementById('total_baru').style.color = 'green';
+        }
+    }
+    
+    // Hitung total saat halaman dimuat
+    hitungTotal();
+    
+    // Tambahkan event listener ke semua input
+    document.querySelectorAll('input[name="bobot[]"]').forEach(input => {
+        input.addEventListener('input', hitungTotal);
+    });
+</script>
+{% endblock %}

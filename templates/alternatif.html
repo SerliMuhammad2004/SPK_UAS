@@ -1,0 +1,153 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center">
+        <span><i class="fas fa-building"></i> Data Jurusan (Alternatif)</span>
+        <button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#modalTambah">
+            <i class="fas fa-plus"></i> Tambah Jurusan
+        </button>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-bordered table-hover table-striped">
+                <thead class="table-dark">
+                    <tr class="text-center">
+                        <th>No</th>
+                        <th>Kode Jurusan</th>
+                        <th>Nama Jurusan</th>
+                        <th>Kuota</th>
+                        <th>Aksi</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for j in jurusan %}
+                    <tr class="text-center">
+                        <td>{{ loop.index }}</td>
+                        <td>{{ j.kode_jurusan }}</td>
+                        <td>{{ j.nama_jurusan }}</td>
+                        <td>{{ j.kuota }} Siswa</td>
+                        <td>
+                            <!-- PERBAIKAN: Gunakan button, BUKAN link -->
+                            <button type="button" class="btn btn-warning btn-sm btn-edit-jurusan" 
+                                    data-id="{{ j.id_jurusan }}"
+                                    data-kode="{{ j.kode_jurusan }}"
+                                    data-nama="{{ j.nama_jurusan }}"
+                                    data-kuota="{{ j.kuota }}">
+                                <i class="fas fa-edit"></i> Edit
+                            </button>
+                            <a href="{{ url_for('alternatif_hapus', id_jurusan=j.id_jurusan) }}" 
+                               class="btn btn-danger btn-sm"
+                               onclick="return confirm('Yakin ingin menghapus data ini?')">
+                                <i class="fas fa-trash"></i> Hapus
+                            </a>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr class="text-center">
+                        <td colspan="5">Belum ada data jurusan</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL TAMBAH JURUSAN -->
+<div class="modal fade" id="modalTambah" tabindex="-1" data-bs-backdrop="static" data-bs-keyboard="false">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form method="POST" action="{{ url_for('alternatif_tambah') }}">
+                <div class="modal-header bg-primary text-white">
+                    <h5 class="modal-title">
+                        <i class="fas fa-plus"></i> Tambah Jurusan Baru
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Kode Jurusan</label>
+                        <input type="text" name="kode_jurusan" class="form-control" required placeholder="Contoh: RPL">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Nama Jurusan</label>
+                        <input type="text" name="nama_jurusan" class="form-control" required placeholder="Contoh: Rekayasa Perangkat Lunak">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Kuota</label>
+                        <input type="number" name="kuota" class="form-control" required min="1">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+                    <button type="submit" class="btn btn-primary">Simpan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL EDIT JURUSAN - SATU MODAL UNTUK SEMUA -->
+<div class="modal fade" id="modalEditJurusan" tabindex="-1" data-bs-backdrop="static" data-bs-keyboard="false">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form method="POST" action="{{ url_for('alternatif_edit') }}" id="formEditJurusan">
+                <input type="hidden" name="id_jurusan" id="edit_id_jurusan">
+                <div class="modal-header bg-warning text-dark">
+                    <h5 class="modal-title">
+                        <i class="fas fa-edit"></i> Edit Jurusan
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Kode Jurusan</label>
+                        <input type="text" name="kode_jurusan" id="edit_kode_jurusan" class="form-control" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Nama Jurusan</label>
+                        <input type="text" name="nama_jurusan" id="edit_nama_jurusan" class="form-control" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Kuota</label>
+                        <input type="number" name="kuota" id="edit_kuota" class="form-control" required min="1">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+                    <button type="submit" class="btn btn-warning">Update</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Script untuk modal edit jurusan
+    document.addEventListener('DOMContentLoaded', function() {
+        // Ambil semua tombol edit jurusan
+        var btnEdit = document.querySelectorAll('.btn-edit-jurusan');
+        
+        btnEdit.forEach(function(btn) {
+            btn.addEventListener('click', function() {
+                // Ambil data dari attribute tombol
+                var id = this.getAttribute('data-id');
+                var kode = this.getAttribute('data-kode');
+                var nama = this.getAttribute('data-nama');
+                var kuota = this.getAttribute('data-kuota');
+                
+                // Isi ke form edit
+                document.getElementById('edit_id_jurusan').value = id;
+                document.getElementById('edit_kode_jurusan').value = kode;
+                document.getElementById('edit_nama_jurusan').value = nama;
+                document.getElementById('edit_kuota').value = kuota;
+                
+                // Tampilkan modal
+                var modal = new bootstrap.Modal(document.getElementById('modalEditJurusan'));
+                modal.show();
+            });
+        });
+    });
+</script>
+{% endblock %}

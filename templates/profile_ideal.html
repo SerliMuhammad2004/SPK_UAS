@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header bg-dark text-white">
+        <i class="fas fa-star"></i> Setting Profile Ideal (Target Nilai per Jurusan)
+    </div>
+    <div class="card-body">
+        <div class="alert alert-info">
+            <strong>📌 Petunjuk Pengisian:</strong>
+            <ul class="mb-0 mt-2">
+                <li>Isikan nilai target ideal (0-100) untuk setiap jurusan pada setiap kriteria</li>
+                <li>Profile Matching akan mencocokkan nilai siswa dengan target ini</li>
+                <li>Semakin kecil selisih nilai siswa dengan target, semakin tinggi bobotnya</li>
+                <li>Kosongkan field jika tidak ingin mengisi (akan diabaikan)</li>
+            </ul>
+        </div>
+        
+        <div class="alert alert-secondary">
+            <strong>📊 Skala Penilaian GAP:</strong>
+            <table class="table table-bordered table-sm mt-2">
+                <thead class="table-light">
+                    <tr class="text-center">
+                        <th>Selisih (|Nilai - Target|)</th>
+                        <th>Bobot GAP</th>
+                        <th>Keterangan</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="text-center"><td>0</td><td><span class="badge bg-success">5</span></td><td>Tidak ada selisih (nilai ideal)</td></tr>
+                    <tr class="text-center"><td>1</td><td><span class="badge bg-info">4.5</span></td><td>Kelebihan 1 ringkat</td></tr>
+                    <tr class="text-center"><td>-1</td><td><span class="badge bg-warning">4.5</span></td><td>Kekurangan 1 tingkat</td></tr>
+                    <tr class="text-center"><td>2</td><td><span class="badge bg-danger">4</span></td><td>Kelebihan 2 tingkat</td></tr>
+                    <tr class="text-center"><td>-2</td><td><span class="badge bg-dark">3.5</span></td><td>Kekurangan 2 tingkat</td></tr>
+                    <tr class="text-center"><td>3</td><td><span class="badge bg-dark">3.5</span></td><td>Kelebihan 3 tingkat</td></tr>
+                    <tr class="text-center"><td>-3</td><td><span class="badge bg-dark">3</span></td><td>Kekurangan 3 tingkat</td></tr>
+                    <tr class="text-center"><td>4</td><td><span class="badge bg-dark">2.5</span></td><td>Kelebihan 4 tingkat</td></tr>
+                    <tr class="text-center"><td>-4</td><td><span class="badge bg-dark">1</span></td><td>Kekurangan 4 tingkat</td></tr>
+                </tbody>
+            </table>
+        </div>
+        
+        {% if kriteria|length == 0 %}
+        <div class="alert alert-danger">
+            <strong>Error!</strong> Belum ada data kriteria. 
+            <a href="{{ url_for('kriteria') }}" class="alert-link">Tambahkan kriteria</a> terlebih dahulu.
+        </div>
+        {% endif %}
+        
+        {% if jurusan|length == 0 %}
+        <div class="alert alert-danger">
+            <strong>Error!</strong> Belum ada data jurusan. 
+            <a href="{{ url_for('alternatif') }}" class="alert-link">Tambahkan jurusan</a> terlebih dahulu.
+        </div>
+        {% endif %}
+        
+        <form method="POST" action="{{ url_for('profile_ideal_simpan') }}">
+            <div class="table-responsive">
+                <table class="table table-bordered">
+                    <thead class="table-light">
+                        <tr class="text-center">
+                            <th style="width: 150px;">Jurusan</th>
+                            {% for k in kriteria %}
+                            <th>
+                                {{ k.kode_kriteria }}
+                                <br>
+                                <small>{{ k.nama_kriteria }}</small>
+                            </th>
+                            {% endfor %}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for j in jurusan %}
+                        <tr>
+                            <td>
+                                <strong>{{ j.nama_jurusan }}</strong>
+                                <br>
+                                <small class="text-muted">({{ j.kode_jurusan }})</small>
+                            </td>
+                            {% for k in kriteria %}
+                            <td>
+                                <input type="number" 
+                                       name="target_{{ j.id_jurusan }}_{{ k.id_kriteria }}" 
+                                       class="form-control text-center" 
+                                       step="0.01" 
+                                       min="0" 
+                                       max="100" 
+                                       value="{{ profile_data.get(j.id_jurusan ~ '_' ~ k.id_kriteria, '') }}" 
+                                       placeholder="0-100"
+                                       {% if kriteria|length == 0 or jurusan|length == 0 %}disabled{% endif %}>
+                            </td>
+                            {% endfor %}
+                        </tr>
+                        {% endfor %}
+                        
+                        {% if jurusan|length == 0 %}
+                        <tr class="text-center">
+                            <td colspan="{{ 1 + kriteria|length }}">
+                                <span class="text-danger">Belum ada data jurusan. Silahkan tambahkan jurusan terlebih dahulu.</span>
+                            </td>
+                        </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+            
+            <div class="text-end mt-3">
+                <button type="submit" name="simpan" class="btn btn-primary" 
+                        {% if kriteria|length == 0 or jurusan|length == 0 %}disabled{% endif %}>
+                    <i class="fas fa-save"></i> Simpan Profile Ideal
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

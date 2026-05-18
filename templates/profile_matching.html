@@ -1,0 +1,223 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="card">
+
+    <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center">
+        <span>
+            <i class="fas fa-id-card"></i>
+            Metode Profile Matching
+        </span>
+
+        <a href="{{ url_for('profile_matching') }}" class="btn btn-primary btn-sm">
+            <i class="fas fa-sync-alt"></i>
+            Hitung Profile Matching
+        </a>
+    </div>
+
+    <div class="card-body">
+
+        {% if error %}
+        <div class="alert alert-danger">
+            {{ error }}
+        </div>
+        {% endif %}
+
+        <!-- PENJELASAN -->
+        <div class="alert alert-info">
+            <strong>Cara Perhitungan Profile Matching:</strong>
+
+            <ol class="mb-0 mt-2">
+                <li>Konversi nilai siswa ke skala 1–9</li>
+                <li>Hitung GAP = nilai siswa − profile ideal</li>
+                <li>Konversi GAP ke bobot GAP</li>
+                <li>Hitung NCF dan NSF</li>
+                <li>Hitung nilai akhir menggunakan bobot CF dan SF</li>
+                <li>Tampilkan rekomendasi jurusan terbaik</li>
+            </ol>
+        </div>
+
+        <!-- SKALA GAP -->
+        <div class="alert alert-secondary">
+
+            <strong>📊 Skala Konversi GAP ke Bobot GAP</strong>
+
+            <div class="table-responsive mt-3">
+
+                <table class="table table-bordered table-sm">
+
+                    <thead class="table-light text-center">
+                        <tr>
+                            <th>Selisih GAP</th>
+                            <th>Bobot GAP</th>
+                            <th>Keterangan</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        <tr class="text-center">
+                            <td>0</td>
+                            <td>5</td>
+                            <td>Tidak ada selisih</td>
+                        </tr>
+
+                        <tr class="text-center">
+                            <td>±1</td>
+                            <td>4.5</td>
+                            <td>Selisih 1 tingkat</td>
+                        </tr>
+
+                        <tr class="text-center">
+                            <td>+2</td>
+                            <td>4</td>
+                            <td>Kelebihan 2 tingkat</td>
+                        </tr>
+
+                        <tr class="text-center">
+                            <td>-2</td>
+                            <td>3.5</td>
+                            <td>Kekurangan 2 tingkat</td>
+                        </tr>
+
+                        <tr class="text-center">
+                            <td>+3</td>
+                            <td>3.5</td>
+                            <td>Kelebihan 3 tingkat</td>
+                        </tr>
+
+                        <tr class="text-center">
+                            <td>-3</td>
+                            <td>3</td>
+                            <td>Kekurangan 3 tingkat</td>
+                        </tr>
+
+                        <tr class="text-center">
+                            <td>+4</td>
+                            <td>2.5</td>
+                            <td>Kelebihan 4 tingkat</td>
+                        </tr>
+
+                        <tr class="text-center">
+                            <td>-4</td>
+                            <td>2</td>
+                            <td>Kekurangan 4 tingkat</td>
+                        </tr>
+
+                        <tr class="text-center">
+                            <td>≥ 5 atau ≤ -5</td>
+                            <td>1</td>
+                            <td>Selisih lebih dari 4 tingkat</td>
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+        <!-- HASIL -->
+        <h5 class="mt-4 mb-3">
+            Hasil Perhitungan Profile Matching
+        </h5>
+
+        <div class="table-responsive">
+
+            <table class="table table-bordered table-striped">
+
+                <thead class="table-dark text-center">
+
+                    <tr>
+                        <th>No</th>
+                        <th>Nama Siswa</th>
+                        <th>TKJ</th>
+                        <th>RPL</th>
+                        <th>Multimedia</th>
+                        <th>Akuntansi</th>
+                        <th>Rekomendasi Jurusan</th>
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    {% for h in hasil %}
+
+                    <tr class="text-center">
+
+                        <td>
+                            {{ loop.index }}
+                        </td>
+
+                        <td>
+                            <strong>{{ h.nama_siswa }}</strong>
+                        </td>
+
+                        <td>
+                            {{ "%.4f"|format(h.tkj) }}
+                        </td>
+
+                        <td>
+                            {{ "%.4f"|format(h.rpl) }}
+                        </td>
+
+                        <td>
+                            {{ "%.4f"|format(h.multimedia) }}
+                        </td>
+
+                        <td>
+                            {{ "%.4f"|format(h.akuntansi) }}
+                        </td>
+
+                        <td>
+                            <span class="badge bg-success">
+                                {{ h.rekomendasi }}
+                            </span>
+                        </td>
+
+                    </tr>
+
+                    {% else %}
+
+                    <tr class="text-center">
+
+                        <td colspan="7">
+                            Belum ada data hasil Profile Matching
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <!-- CATATAN -->
+        <div class="alert alert-warning mt-4">
+
+            <i class="fas fa-exclamation-triangle"></i>
+
+            <strong>Catatan:</strong>
+
+            Pastikan data berikut sudah diinput:
+
+            <ul class="mb-0 mt-2">
+                <li>Data siswa</li>
+                <li>Data kriteria</li>
+                <li>Nilai siswa</li>
+                <li>Profile ideal tiap jurusan</li>
+            </ul>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

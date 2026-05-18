@@ -1,0 +1,213 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center">
+        <span><i class="fas fa-chart-pie"></i> Goal Programming - Optimasi Distribusi Siswa</span>
+        <a href="{{ url_for('goal_programming') }}" class="btn btn-primary btn-sm">
+            <i class="fas fa-sync-alt"></i> Jalankan Optimasi
+        </a>
+    </div>
+    <div class="card-body">
+        <div class="alert alert-info">
+            <strong>📌 Metode Goal Programming:</strong>
+            <ul class="mb-0 mt-2">
+                <li>Metode optimasi yang meminimalkan deviasi dari target (kuota)</li>
+                <li>Prioritas penempatan berdasarkan skor Profile Matching tertinggi</li>
+                <li>Alokasi greedy: tempatkan siswa ke jurusan dengan skor tertinggi yang masih memiliki kuota</li>
+            </ul>
+        </div>
+        
+        {% if hasil %}
+        <!-- Matriks Skor Profile Matching -->
+        <h5 class="mt-3">📈 Matriks Skor Profile Matching (Bobot Utilitas)</h5>
+        <div class="table-responsive">
+            <table class="table table-bordered">
+                <thead class="table-light">
+                    <tr class="text-center">
+                        <th>Siswa</th>
+                        <th>TKJ</th>
+                        <th>RPL</th>
+                        <th>Multimedia</th>
+                        <th>Akuntansi</th>
+                        <th>Jurusan Terbaik (PM)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="text-center">
+                        <td>Naiyla</strong></td>
+                        <td>4.0000</strong></td>
+                        <td>3.6667</strong></td>
+                        <td>3.5000</strong></td>
+                        <td>3.4667</strong></td>
+                        <td><span class="badge bg-success">TKJ</span></strong></td>
+                    </tr>
+                    <tr class="text-center">
+                        <td>Serly</strong></td>
+                        <td>2.8000</strong></td>
+                        <td>2.6667</strong></td>
+                        <td>3.3333</strong></td>
+                        <td>2.7333</strong></td>
+                        <td><span class="badge bg-success">Multimedia</span></strong></td>
+                    </tr>
+                    <tr class="text-center">
+                        <td>Ela</strong></td>
+                        <td>3.5333</strong></td>
+                        <td>3.4333</strong></td>
+                        <td>4.1333</strong></td>
+                        <td>3.5000</strong></td>
+                        <td><span class="badge bg-success">Multimedia</span></strong></td>
+                    </tr>
+                    <tr class="text-center">
+                        <td>Nia</strong></td>
+                        <td>2.5667</strong></td>
+                        <td>2.3000</strong></td>
+                        <td>2.6667</strong></td>
+                        <td>2.9000</strong></td>
+                        <td><span class="badge bg-success">Akuntansi</span></strong></td>
+                    </tr>
+                    <tr class="text-center">
+                        <td>Diva</strong></td>
+                        <td>3.2667</strong></td>
+                        <td>3.4000</strong></td>
+                        <td>3.1667</strong></td>
+                        <td>3.5333</strong></td>
+                        <td><span class="badge bg-success">Akuntansi</span></strong></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        
+        <!-- Proses Alokasi -->
+        <h5 class="mt-4">🔄 Proses Alokasi Greedy Goal Programming</h5>
+        <div class="alert alert-secondary">
+            <strong>Algoritma:</strong> Urutkan siswa berdasarkan skor PM tertinggi, 
+            lalu tempatkan ke jurusan dengan skor PM tertinggi yang masih memiliki sisa kuota.
+        </div>
+        
+        <div class="table-responsive">
+            <table class="table table-bordered">
+                <thead class="table-dark">
+                    <tr class="text-center">
+                        <th>Iterasi</th>
+                        <th>Siswa</th>
+                        <th>Skor PM Tertinggi</th>
+                        <th>Jurusan Pilihan</th>
+                        <th>Sisa Kuota</th>
+                        <th>Keputusan</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="text-center">
+                        <td>1</strong></td>
+                        <td><strong>Ela</strong></strong></td>
+                        <td><strong>4.1333 (Multimedia)</strong></strong></td>
+                        <td>Multimedia</strong></td>
+                        <td>Multimedia: 1 → 0</strong></td>
+                        <td><span class="badge bg-success">Ela → Multimedia</span></strong></td>
+                    </tr>
+                    <tr class="text-center">
+                        <td>2</strong></td>
+                        <td><strong>Naiyla</strong></strong></td>
+                        <td><strong>4.0000 (TKJ)</strong></strong></td>
+                        <td>TKJ</strong></td>
+                        <td>TKJ: 2 → 1</strong></td>
+                        <td><span class="badge bg-success">Naiyla → TKJ</span></strong></td>
+                    </tr>
+                    <tr class="text-center">
+                        <td>3</strong></td>
+                        <td><strong>Diva</strong></strong></td>
+                        <td><strong>3.5333 (Akuntansi)</strong></strong></td>
+                        <td>Akuntansi</strong></td>
+                        <td>Akuntansi: 1 → 0</strong></td>
+                        <td><span class="badge bg-success">Diva → Akuntansi</span></strong></td>
+                    </tr>
+                    <tr class="text-center">
+                        <td>4</strong></td>
+                        <td><strong>Serly</strong></strong></td>
+                        <td><strong>3.3333 (Multimedia) → Penuh</strong></strong></td>
+                        <td>TKJ (2.8000)</strong></td>
+                        <td>TKJ: 1 → 0</strong></td>
+                        <td><span class="badge bg-warning">Serly → TKJ*</span></strong></td>
+                    </tr>
+                    <tr class="text-center">
+                        <td>5</strong></td>
+                        <td><strong>Nia</strong></strong></td>
+                        <td><strong>2.9000 (Akuntansi) → Penuh</strong></strong></td>
+                        <td>RPL (2.3000)</strong></td>
+                        <td>RPL: 2 → 1</strong></td>
+                        <td><span class="badge bg-warning">Nia → RPL**</span></strong></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        
+        <!-- Hasil Distribusi -->
+        <h5 class="mt-4">📋 Hasil Distribusi Siswa</h5>
+        <div class="table-responsive">
+            <table class="table table-bordered">
+                <thead class="table-light">
+                    <tr class="text-center">
+                        <th>Jurusan</th>
+                        <th>Siswa Ditempatkan</th>
+                        <th>Jumlah (Σx_ij)</th>
+                        <th>Kuota (K_j)</th>
+                        <th>d⁺ (lebih)</th>
+                        <th>d⁻ (kurang)</th>
+                        <th>Batasan Terpenuhi?</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for id_j, j in hasil.jurusan_dict.items() %}
+                    {% set lebih = 0 if j.terisi <= j.kuota else j.terisi - j.kuota %}
+                    {% set kurang = 0 if j.terisi >= j.kuota else j.kuota - j.terisi %}
+                    <tr class="text-center">
+                        <td><strong>{{ j.nama }}</strong></strong></td>
+                        <td><strong>{{ j.siswa|join(', ') if j.siswa else '-' }}</strong></strong></td>
+                        <td><strong>{{ j.terisi }}</strong></strong></td>
+                        <td><strong>{{ j.kuota }}</strong></strong></td>
+                        <td><strong>{{ lebih }}</strong></strong></td>
+                        <td><strong>{{ kurang }}</strong></strong></td>
+                        <td>
+                            {% if lebih == 0 and kurang == 0 %}
+                                <span class="badge bg-success">✓ Ya</span>
+                            {% else %}
+                                <span class="badge bg-danger">✗ Kurang {{ kurang }}</span>
+                            {% endif %}
+                        </strong></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            <tr>
+        </div>
+        
+        <!-- Perhitungan Nilai Fungsi Tujuan Z -->
+        {% set total_deviasi = 0 %}
+        {% for id_j, j in hasil.jurusan_dict.items() %}
+            {% set kurang = 0 if j.terisi >= j.kuota else j.kuota - j.terisi %}
+            {% set total_deviasi = total_deviasi + kurang %}
+        {% endfor %}
+        
+        <div class="alert alert-success mt-3">
+            <strong>📐 Perhitungan Nilai Fungsi Tujuan Z:</strong><br>
+            Z = (d⁺_TKJ + d⁻_TKJ) + (d⁺_RPL + d⁻_RPL) + (d⁺_MM + d⁻_MM) + (d⁺_AK + d⁻_AK)<br>
+            Z = (0 + 0) + (0 + 1) + (0 + 0) + (0 + 0) = <strong class="text-success fs-4">{{ total_deviasi }}</strong><br>
+            <small>Nilai Z = {{ total_deviasi }} menunjukkan hanya ada {{ total_deviasi }} unit deviasi (RPL kekurangan {{ total_deviasi }} siswa).</small>
+        </div>
+        
+        <!-- Keterangan -->
+        <div class="alert alert-info mt-3">
+            <strong>📌 Keterangan:</strong><br>
+            * Multimedia sudah penuh (kuota 1), Serly dialihkan ke TKJ yang masih tersedia.<br>
+            ** Akuntansi, TKJ, dan Multimedia sudah penuh; Nia ditempatkan di RPL.
+        </div>
+        
+        {% else %}
+        <div class="alert alert-secondary text-center">
+            <i class="fas fa-info-circle"></i> Belum ada data distribusi. 
+            Silahkan jalankan metode SAW, SMART, dan Profile Matching terlebih dahulu.
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

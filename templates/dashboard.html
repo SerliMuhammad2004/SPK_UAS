@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-4 mb-4">
+        <div class="card text-white bg-primary">
+            <div class="card-body">
+                <h5 class="card-title">
+                    <i class="fas fa-users"></i> Jumlah Siswa
+                </h5>
+                <h2 class="display-4">{{ total_siswa }}</h2>
+                <small>Siswa Terdaftar</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 mb-4">
+        <div class="card text-white bg-success">
+            <div class="card-body">
+                <h5 class="card-title">
+                    <i class="fas fa-building"></i> Jumlah Jurusan
+                </h5>
+                <h2 class="display-4">{{ total_jurusan }}</h2>
+                <small>Jurusan Tersedia</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 mb-4">
+        <div class="card text-white bg-warning">
+            <div class="card-body">
+                <h5 class="card-title">
+                    <i class="fas fa-balance-scale"></i> Jumlah Kriteria
+                </h5>
+                <h2 class="display-4">{{ total_kriteria }}</h2>
+                <small>Kriteria Penilaian</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header bg-dark text-white">
+        <i class="fas fa-trophy"></i> 🏆 Ranking Terbaik (Metode SAW)
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-bordered table-striped">
+                <thead class="table-dark">
+                    <tr class="text-center">
+                        <th>Ranking</th>
+                        <th>Nama Siswa</th>
+                        <th>Jurusan Rekomendasi</th>
+                        <th>Nilai Preferensi</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for r in ranking %}
+                    <tr class="text-center">
+                        <td>{{ loop.index }}</td>
+                        <td>{{ r.nama_siswa }}</td>
+                        <td>{{ r.nama_jurusan }}</td>
+                        <td><strong>{{ "%.4f"|format(r.nilai_saw) }}</strong></td>
+                    </tr>
+                    {% else %}
+                    <tr class="text-center">
+                        <td colspan="4">Belum ada data hasil perhitungan</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

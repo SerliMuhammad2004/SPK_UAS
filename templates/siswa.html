@@ -1,0 +1,465 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="card">
+    <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center">
+        <span>
+            <i class="fas fa-users"></i>
+            Data Siswa & Nilai
+        </span>
+
+        <button class="btn btn-primary btn-sm"
+                data-bs-toggle="modal"
+                data-bs-target="#modalTambah">
+            <i class="fas fa-plus"></i>
+            Tambah Siswa
+        </button>
+    </div>
+
+    <div class="card-body">
+
+        <div class="table-responsive">
+
+            <table class="table table-bordered table-hover table-striped">
+
+                <thead class="table-dark">
+
+                    <tr class="text-center">
+
+                        <th>ID</th>
+
+                        <th>Nama Siswa</th>
+
+                        {% for k in kriteria %}
+                        <th>
+                            {{ k.nama_kriteria }}
+                            <br>
+                            <small>({{ k.kode_kriteria }})</small>
+                        </th>
+                        {% endfor %}
+
+                        <th>Minat Jurusan</th>
+
+                        <th>Aksi</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    {% for s in siswa %}
+
+                    <tr class="text-center">
+
+                        <!-- ID -->
+                        <td>
+                            {{ s.id_siswa }}
+                        </td>
+
+                        <!-- Nama -->
+                        <td>
+                            {{ s.nama_siswa }}
+                        </td>
+
+                        <!-- Nilai -->
+                        {% for k in kriteria %}
+                        <td>
+                            {{ nilai_siswa.get(s.id_siswa, {}).get(k.id_kriteria, 0) }}
+                        </td>
+                        {% endfor %}
+
+                        <!-- Minat -->
+                        <td>
+                            {{ s.minat }}
+                        </td>
+
+                        <!-- Aksi -->
+                        <td>
+
+                            <!-- Tombol Edit -->
+                            <button type="button"
+                                    class="btn btn-warning btn-sm btn-edit-siswa"
+
+                                    data-id="{{ s.id_siswa }}"
+                                    data-nama="{{ s.nama_siswa }}"
+                                    data-minat="{{ s.minat }}"
+
+                                    {% for k in kriteria %}
+                                    data-nilai-{{ k.id_kriteria }}="{{ nilai_siswa.get(s.id_siswa, {}).get(k.id_kriteria, 0) }}"
+                                    {% endfor %}>
+
+                                <i class="fas fa-edit"></i>
+                                Edit
+
+                            </button>
+
+                            <!-- Tombol Hapus -->
+                            <a href="{{ url_for('siswa_hapus', id_siswa=s.id_siswa) }}"
+                               class="btn btn-danger btn-sm"
+                               onclick="return confirm('Yakin ingin menghapus data ini?')">
+
+                                <i class="fas fa-trash"></i>
+                                Hapus
+
+                            </a>
+
+                        </td>
+
+                    </tr>
+
+                    {% else %}
+
+                    <tr class="text-center">
+
+                        <td colspan="{{ 4 + kriteria|length }}">
+                            Belum ada data siswa
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+</div>
+
+<!-- MODAL TAMBAH SISWA -->
+
+<div class="modal fade"
+     id="modalTambah"
+     tabindex="-1"
+     data-bs-backdrop="static"
+     data-bs-keyboard="false">
+
+    <div class="modal-dialog modal-lg">
+
+        <div class="modal-content">
+
+            <form method="POST"
+                  action="{{ url_for('siswa_tambah') }}">
+
+                <div class="modal-header bg-primary text-white">
+
+                    <h5 class="modal-title">
+                        <i class="fas fa-plus"></i>
+                        Tambah Data Siswa
+                    </h5>
+
+                    <button type="button"
+                            class="btn-close"
+                            data-bs-dismiss="modal">
+                    </button>
+
+                </div>
+
+                <div class="modal-body">
+
+                    <!-- Nama -->
+                    <div class="mb-3">
+
+                        <label class="form-label">
+                            Nama Siswa
+                        </label>
+
+                        <input type="text"
+                               name="nama_siswa"
+                               class="form-control"
+                               required>
+
+                    </div>
+
+                    <!-- Nilai -->
+                    <div class="row">
+
+                        {% for k in kriteria %}
+
+                        <div class="col-md-3 mb-3">
+
+                            <label class="form-label">
+                                {{ k.nama_kriteria }}
+                                ({{ k.kode_kriteria }})
+                            </label>
+
+                            <input type="number"
+                                   name="nilai[]"
+                                   class="form-control"
+                                   step="0.01"
+                                   min="0"
+                                   max="100"
+                                   required>
+
+                            <input type="hidden"
+                                   name="id_kriteria[]"
+                                   value="{{ k.id_kriteria }}">
+
+                        </div>
+
+                        {% endfor %}
+
+                    </div>
+
+                    <!-- Minat -->
+                    <div class="mb-3">
+
+                        <label class="form-label">
+                            Minat Jurusan
+                        </label>
+
+                        <select name="minat"
+                                class="form-control"
+                                required>
+
+                            <option value="">
+                                Pilih Jurusan
+                            </option>
+
+                            {% for j in jurusan %}
+
+                            <option value="{{ j.kode_jurusan }}">
+                                {{ j.nama_jurusan }}
+                            </option>
+
+                            {% endfor %}
+
+                        </select>
+
+                    </div>
+
+                </div>
+
+                <div class="modal-footer">
+
+                    <button type="button"
+                            class="btn btn-secondary"
+                            data-bs-dismiss="modal">
+
+                        Batal
+
+                    </button>
+
+                    <button type="submit"
+                            class="btn btn-primary">
+
+                        Simpan
+
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- MODAL EDIT SISWA -->
+
+<div class="modal fade"
+     id="modalEditSiswa"
+     tabindex="-1"
+     data-bs-backdrop="static"
+     data-bs-keyboard="false">
+
+    <div class="modal-dialog modal-lg">
+
+        <div class="modal-content">
+
+            <form method="POST"
+                  action="{{ url_for('siswa_edit') }}"
+                  id="formEditSiswa">
+
+                <input type="hidden"
+                       name="id_siswa"
+                       id="edit_id_siswa">
+
+                <div class="modal-header bg-warning text-dark">
+
+                    <h5 class="modal-title">
+                        <i class="fas fa-edit"></i>
+                        Edit Data Siswa
+                    </h5>
+
+                    <button type="button"
+                            class="btn-close"
+                            data-bs-dismiss="modal">
+                    </button>
+
+                </div>
+
+                <div class="modal-body">
+
+                    <!-- Nama -->
+                    <div class="mb-3">
+
+                        <label class="form-label">
+                            Nama Siswa
+                        </label>
+
+                        <input type="text"
+                               name="nama_siswa"
+                               id="edit_nama_siswa"
+                               class="form-control"
+                               required>
+
+                    </div>
+
+                    <!-- Nilai -->
+                    <div class="row" id="nilai-container">
+
+                    </div>
+
+                    <!-- Minat -->
+                    <div class="mb-3">
+
+                        <label class="form-label">
+                            Minat Jurusan
+                        </label>
+
+                        <select name="minat"
+                                id="edit_minat"
+                                class="form-control"
+                                required>
+
+                            <option value="">
+                                Pilih Jurusan
+                            </option>
+
+                            {% for j in jurusan %}
+
+                            <option value="{{ j.kode_jurusan }}">
+                                {{ j.nama_jurusan }}
+                            </option>
+
+                            {% endfor %}
+
+                        </select>
+
+                    </div>
+
+                </div>
+
+                <div class="modal-footer">
+
+                    <button type="button"
+                            class="btn btn-secondary"
+                            data-bs-dismiss="modal">
+
+                        Batal
+
+                    </button>
+
+                    <button type="submit"
+                            class="btn btn-warning">
+
+                        Update
+
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+
+    // Data kriteria dari server
+    var kriteriaData = [
+
+        {% for k in kriteria %}
+
+        {
+            id: {{ k.id_kriteria }},
+            kode: "{{ k.kode_kriteria }}",
+            nama: "{{ k.nama_kriteria }}"
+        },
+
+        {% endfor %}
+
+    ];
+
+    // Modal Edit
+    document.addEventListener('DOMContentLoaded', function() {
+
+        var btnEdit = document.querySelectorAll('.btn-edit-siswa');
+
+        btnEdit.forEach(function(btn) {
+
+            btn.addEventListener('click', function() {
+
+                // Ambil data
+                var id = this.getAttribute('data-id');
+                var nama = this.getAttribute('data-nama');
+                var minat = this.getAttribute('data-minat');
+
+                // Isi form
+                document.getElementById('edit_id_siswa').value = id;
+                document.getElementById('edit_nama_siswa').value = nama;
+                document.getElementById('edit_minat').value = minat;
+
+                // Container nilai
+                var container = document.getElementById('nilai-container');
+
+                container.innerHTML = '';
+
+                // Generate input nilai
+                kriteriaData.forEach(function(k) {
+
+                    var nilai = btn.getAttribute('data-nilai-' + k.id) || 0;
+
+                    var colDiv = document.createElement('div');
+
+                    colDiv.className = 'col-md-3 mb-3';
+
+                    colDiv.innerHTML = `
+                        <label class="form-label">
+                            ${k.nama} (${k.kode})
+                        </label>
+
+                        <input type="number"
+                               name="nilai[]"
+                               class="form-control"
+                               step="0.01"
+                               min="0"
+                               max="100"
+                               value="${nilai}"
+                               required>
+
+                        <input type="hidden"
+                               name="id_kriteria[]"
+                               value="${k.id}">
+                    `;
+
+                    container.appendChild(colDiv);
+
+                });
+
+                // Tampilkan modal
+                var modal = new bootstrap.Modal(
+                    document.getElementById('modalEditSiswa')
+                );
+
+                modal.show();
+
+            });
+
+        });
+
+    });
+
+</script>
+
+{% endblock %}

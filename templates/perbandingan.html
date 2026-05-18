@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="card shadow-sm border-0">
+    <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center">
+        <div>
+            <i class="fas fa-table"></i>
+            Perbandingan Ranking & Rekomendasi Jurusan
+        </div>
+        <div>
+            <a href="{{ url_for('hitung_semua') }}" class="btn btn-primary btn-sm">
+                <i class="fas fa-sync-alt"></i> Hitung Semua Metode
+            </a>
+        </div>
+    </div>
+
+    <div class="card-body">
+
+        {% if perbandingan is none or perbandingan|length == 0 %}
+        <div class="alert alert-warning text-center">
+            <i class="fas fa-exclamation-triangle"></i>
+            <strong>Belum ada data perhitungan!</strong><br>
+            Klik tombol <strong>"Hitung Semua Metode"</strong> di atas untuk memulai.
+        </div>
+        {% else %}
+
+        <div class="table-responsive">
+            <table class="table table-bordered table-hover align-middle">
+                <thead class="table-dark text-center">
+                    <tr class="text-center">
+                        <th rowspan="2">No</th>
+                        <th rowspan="2">Nama Siswa</th>
+                        <th rowspan="2">Minat</th>
+                        <th colspan="3">Metode SAW</th>
+                        <th colspan="3">Metode SMART</th>
+                        <th colspan="3">Profile Matching</th>
+                        <th rowspan="2">Rekomendasi Akhir</th>
+                    </tr>
+                    <tr class="table-secondary">
+                        <th>Ranking</th>
+                        <th>Jurusan</th>
+                        <th>Nilai</th>
+                        <th>Ranking</th>
+                        <th>Jurusan</th>
+                        <th>Nilai</th>
+                        <th>Ranking</th>
+                        <th>Jurusan</th>
+                        <th>Nilai</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for p in perbandingan %}
+                    <tr class="text-center">
+                        <td>{{ loop.index }}</td>
+                        <td class="text-start"><strong>{{ p.nama_siswa }}</strong></td>
+                        <td><span class="badge bg-info">{{ p.minat }}</span></td>
+
+                        <!-- SAW -->
+                        <td>
+                            {% if p.ranking_saw > 0 %}
+                                <span class="badge bg-primary rounded-pill">{{ p.ranking_saw }}</span>
+                            {% else %}
+                                -
+                            {% endif %}
+                        </td>
+                        <td>{{ p.jurusan_saw or '-' }}</td>
+                        <td>{{ "%.4f"|format(p.nilai_saw) if p.nilai_saw else '-' }}</td>
+
+                        <!-- SMART -->
+                        <td>
+                            {% if p.ranking_smart > 0 %}
+                                <span class="badge bg-success rounded-pill">{{ p.ranking_smart }}</span>
+                            {% else %}
+                                -
+                            {% endif %}
+                        </td>
+                        <td>{{ p.jurusan_smart or '-' }}</td>
+                        <td>{{ "%.4f"|format(p.nilai_smart) if p.nilai_smart else '-' }}</td>
+
+                        <!-- Profile Matching -->
+                        <td>
+                            {% if p.ranking_pm > 0 %}
+                                <span class="badge bg-warning rounded-pill">{{ p.ranking_pm }}</span>
+                            {% else %}
+                                -
+                            {% endif %}
+                        </td>
+                        <td>{{ p.jurusan_pm or '-' }}</td>
+                        <td>{{ "%.4f"|format(p.nilai_pm) if p.nilai_pm else '-' }}</td>
+
+                        <!-- Rekomendasi Akhir -->
+                        <td>
+                            {% set ranks = [p.ranking_saw or 999, p.ranking_smart or 999, p.ranking_pm or 999] %}
+                            {% set best_rank = ranks|min %}
+                            
+                            {% if best_rank == p.ranking_saw and p.ranking_saw > 0 %}
+                                <span class="badge bg-primary">SAW</span>
+                                <div class="small text-muted">{{ p.jurusan_saw }}</div>
+                            {% elif best_rank == p.ranking_smart and p.ranking_smart > 0 %}
+                                <span class="badge bg-success">SMART</span>
+                                <div class="small text-muted">{{ p.jurusan_smart }}</div>
+                            {% elif best_rank == p.ranking_pm and p.ranking_pm > 0 %}
+                                <span class="badge bg-warning">Profile Matching</span>
+                                <div class="small text-muted">{{ p.jurusan_pm }}</div>
+                            {% else %}
+                                <span class="badge bg-secondary">-</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        {% endif %}
+
+    </div>
+</div>
+
+{% endblock %}

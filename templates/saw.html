@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center">
+        <span><i class="fas fa-chart-line"></i> Metode SAW (Simple Additive Weighting)</span>
+        <a href="{{ url_for('saw') }}" class="btn btn-primary btn-sm">
+            <i class="fas fa-sync-alt"></i> Hitung SAW
+        </a>
+    </div>
+    <div class="card-body">
+        {% if error %}
+        <div class="alert alert-danger">{{ error }}</div>
+        {% endif %}
+        
+        <div class="alert alert-info">
+            <strong>Cara Perhitungan SAW:</strong>
+            <ol class="mb-0 mt-2">
+                <li>Mencari nilai maksimum setiap kriteria dari semua siswa</li>
+                <li>Normalisasi matriks (nilai siswa / nilai maksimum)</li>
+                <li>Perhitungan nilai preferensi = Σ (bobot × normalisasi)</li>
+                <li>Ranking berdasarkan nilai tertinggi</li>
+            </ol>
+        </div>
+        
+        <h5>Hasil Ranking Siswa (Metode SAW)</h5>
+        <div class="table-responsive">
+            <table class="table table-bordered table-striped">
+                <thead class="table-dark">
+                    <tr class="text-center">
+                        <th>Ranking</th>
+                        <th>Nama Siswa</th>
+                        <th>Jurusan Rekomendasi</th>
+                        <th>Nilai Preferensi</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for h in hasil %}
+                    <tr class="text-center">
+                        <td>{{ loop.index }}</td>
+                        <td>{{ h.nama_siswa }}</td>
+                        <td>{{ h.jurusan }}</td>
+                        <td><strong>{{ "%.4f"|format(h.nilai) }}</strong></td>
+                    </tr>
+                    {% else %}
+                    <tr class="text-center">
+                        <td colspan="4">Belum ada data. Klik tombol "Hitung SAW"</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

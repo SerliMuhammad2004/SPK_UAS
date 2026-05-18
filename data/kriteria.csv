@@ -1,0 +1,7 @@
+id_kriteria,kode_kriteria,nama_kriteria,bobot,jenis
+1,C1,Nilai Matematika,20,benefit
+2,C2,Nilai Bahasa Inggris,20,benefit
+3,C3,Nilai TIK,20,benefit
+4,C4,Nilai Seni/Desain,15,benefit
+5,C5,Minat Siswa (skala 1-5),15,benefit
+6,C6,Tes Bakat (skala 1-5),10,benefit

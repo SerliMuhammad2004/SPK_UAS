@@ -1,0 +1,165 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center">
+        <span><i class="fas fa-balance-scale"></i> Data Kriteria</span>
+        <button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#modalTambah">
+            <i class="fas fa-plus"></i> Tambah Kriteria
+        </button>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-bordered table-hover table-striped">
+                <thead class="table-dark">
+                    <tr class="text-center">
+                        <th>No</th>
+                        <th>Kode</th>
+                        <th>Nama Kriteria</th>
+                        <th>Bobot (%)</th>
+                        <th>Jenis</th>
+                        <th>Aksi</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for k in kriteria %}
+                    <tr class="text-center">
+                        <td>{{ loop.index }}</td>
+                        <td>{{ k.kode_kriteria }}</td>
+                        <td>{{ k.nama_kriteria }}</td>
+                        <td>{{ k.bobot }}%</td>
+                        <td>
+                            <span class="badge {{ 'bg-success' if k.jenis == 'benefit' else 'bg-danger' }}">
+                                {{ 'Benefit' if k.jenis == 'benefit' else 'Cost' }}
+                            </span>
+                        </td>
+                        <td>
+                            <!-- PERBAIKAN: Gunakan button, BUKAN link -->
+                            <button type="button" class="btn btn-warning btn-sm btn-edit-kriteria" 
+                                    data-id="{{ k.id_kriteria }}"
+                                    data-kode="{{ k.kode_kriteria }}"
+                                    data-nama="{{ k.nama_kriteria }}"
+                                    data-bobot="{{ k.bobot }}"
+                                    data-jenis="{{ k.jenis }}">
+                                <i class="fas fa-edit"></i> Edit
+                            </button>
+                            <a href="{{ url_for('kriteria_hapus', id_kriteria=k.id_kriteria) }}" 
+                               class="btn btn-danger btn-sm"
+                               onclick="return confirm('Yakin ingin menghapus data ini?')">
+                                <i class="fas fa-trash"></i> Hapus
+                            </a>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr class="text-center">
+                        <td colspan="6">Belum ada data kriteria</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL TAMBAH KRITERIA -->
+<div class="modal fade" id="modalTambah" tabindex="-1" data-bs-backdrop="static" data-bs-keyboard="false">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form method="POST" action="{{ url_for('kriteria_tambah') }}">
+                <div class="modal-header bg-primary text-white">
+                    <h5 class="modal-title">
+                        <i class="fas fa-plus"></i> Tambah Kriteria Baru
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Kode Kriteria</label>
+                        <input type="text" name="kode_kriteria" class="form-control" required placeholder="Contoh: C5">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Nama Kriteria</label>
+                        <input type="text" name="nama_kriteria" class="form-control" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Bobot (%)</label>
+                        <input type="number" name="bobot" class="form-control" step="0.01" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Jenis Kriteria</label>
+                        <select name="jenis" class="form-control" required>
+                            <option value="benefit">Benefit</option>
+                            <option value="cost">Cost</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+                    <button type="submit" class="btn btn-primary">Simpan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL EDIT KRITERIA - SATU MODAL UNTUK SEMUA -->
+<div class="modal fade" id="modalEditKriteria" tabindex="-1" data-bs-backdrop="static" data-bs-keyboard="false">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form method="POST" action="{{ url_for('kriteria_edit') }}" id="formEditKriteria">
+                <input type="hidden" name="id_kriteria" id="edit_id_kriteria">
+                <div class="modal-header bg-warning text-dark">
+                    <h5 class="modal-title">
+                        <i class="fas fa-edit"></i> Edit Kriteria
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Kode Kriteria</label>
+                        <input type="text" name="kode_kriteria" id="edit_kode_kriteria" class="form-control" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Nama Kriteria</label>
+                        <input type="text" name="nama_kriteria" id="edit_nama_kriteria" class="form-control" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Bobot (%)</label>
+                        <input type="number" name="bobot" id="edit_bobot" class="form-control" step="0.01" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Jenis Kriteria</label>
+                        <select name="jenis" id="edit_jenis" class="form-control" required>
+                            <option value="benefit">Benefit</option>
+                            <option value="cost">Cost</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+                    <button type="submit" class="btn btn-warning">Update</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        var btnEdit = document.querySelectorAll('.btn-edit-kriteria');
+        
+        btnEdit.forEach(function(btn) {
+            btn.addEventListener('click', function() {
+                document.getElementById('edit_id_kriteria').value = this.getAttribute('data-id');
+                document.getElementById('edit_kode_kriteria').value = this.getAttribute('data-kode');
+                document.getElementById('edit_nama_kriteria').value = this.getAttribute('data-nama');
+                document.getElementById('edit_bobot').value = this.getAttribute('data-bobot');
+                document.getElementById('edit_jenis').value = this.getAttribute('data-jenis');
+                
+                var modal = new bootstrap.Modal(document.getElementById('modalEditKriteria'));
+                modal.show();
+            });
+        });
+    });
+</script>
+{% endblock %}
